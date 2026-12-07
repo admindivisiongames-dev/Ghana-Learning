@@ -1,49 +1,241 @@
 import React, { useState } from "react";
 import { StatusBar } from "expo-status-bar";
-import { SafeAreaView, ScrollView, View, Text, StyleSheet, TouchableOpacity, TextInput, Modal } from "react-native";
+import { SafeAreaView, ScrollView, View, Text, StyleSheet, TouchableOpacity, TextInput } from "react-native";
 
 const subjects = [
-  {name:"Core Mathematics",lessons:["Number and numeration","Algebra","Trigonometry","Statistics"],color:"#765CE9",bg:"#F0EDFF",progress:68},
-  {name:"English Language",lessons:["Comprehension","Summary writing","Essay writing","Grammar"],color:"#4C89DF",bg:"#EDF4FF",progress:42},
-  {name:"Integrated Science",lessons:["Cells and organisation","Energy","Electricity","Ecology"],color:"#329D70",bg:"#EAF8F1",progress:55},
-  {name:"Social Studies",lessons:["Environment","Governance","Culture and identity","Development"],color:"#D8883D",bg:"#FFF3E9",progress:31},
-  {name:"Elective Mathematics",lessons:["Functions","Vectors","Calculus","Probability"],color:"#D56E9B",bg:"#FFF0F5",progress:24},
-  {name:"Physics",lessons:["Measurement","Motion","Forces","Waves"],color:"#379BB2",bg:"#EAF8FB",progress:19}
+  { name: "Core Mathematics", units: ["Number and numeration", "Algebra", "Trigonometry", "Statistics"] },
+  { name: "English Language", units: ["Comprehension", "Summary writing", "Essay writing", "Grammar"] },
+  { name: "Integrated Science", units: ["Cells and organisation", "Energy", "Electricity", "Ecology"] },
+  { name: "Social Studies", units: ["Environment", "Governance", "Culture and identity", "Development"] },
+  { name: "Elective Mathematics", units: ["Functions", "Vectors", "Calculus", "Probability"] },
+  { name: "Physics", units: ["Measurement", "Motion", "Forces", "Waves"] }
 ];
-const questions=[
- {q:"Which ratio represents sine in a right-angled triangle?",a:["Opposite ÷ Hypotenuse","Adjacent ÷ Hypotenuse","Opposite ÷ Adjacent"],correct:0,why:"Sine is the opposite side divided by the hypotenuse."},
- {q:"Which cell organelle releases most of the cell's usable energy?",a:["Ribosome","Mitochondrion","Nucleus"],correct:1,why:"Mitochondria are the main site of aerobic respiration."},
- {q:"Choose the correctly spelt word.",a:["Enviroment","Environment","Environmant"],correct:1,why:"Environment is the correct spelling."}
+
+const questions = [
+  { q: "Which ratio represents sine in a right-angled triangle?", options: ["Opposite ÷ Hypotenuse", "Adjacent ÷ Hypotenuse", "Opposite ÷ Adjacent"], answer: 0, explanation: "Sine is opposite divided by hypotenuse." },
+  { q: "Which cell organelle releases most of the cell's usable energy?", options: ["Ribosome", "Mitochondrion", "Nucleus"], answer: 1, explanation: "Mitochondria are the main site of aerobic respiration." },
+  { q: "Choose the correctly spelt word.", options: ["Enviroment", "Environment", "Environmant"], answer: 1, explanation: "Environment is the correct spelling." }
 ];
-export default function App(){
- const [tab,setTab]=useState("Home"),[selected,setSelected]=useState(null),[lesson,setLesson]=useState(null),[quiz,setQuiz]=useState(false),[qi,setQi]=useState(0),[answer,setAnswer]=useState(null),[score,setScore]=useState(0),[student,setStudent]=useState("Student"),[name,setName]=useState("Student");
- const startQuiz=()=>{setQi(0);setScore(0);setAnswer(null);setQuiz(true)};
- const choose=(i)=>{if(answer!==null)return;setAnswer(i);if(i===questions[qi].correct)setScore(s=>s+1)};
- const next=()=>{if(qi===questions.length-1){setQuiz(false);setLesson({title:"Quiz completed",body:"You scored "+(score+(answer===questions[qi].correct?0:0))+" out of "+questions.length+". Keep practising!"});}else{setQi(q=>q+1);setAnswer(null)}};
- const openSubject=(s)=>{setSelected(s);setTab("Subjects")};
- const card={backgroundColor:"#fff",borderRadius:16,padding:16,marginBottom:11,borderWidth:1,borderColor:"#ECECF3"};
- const heading=(title,sub)=><View style={{marginBottom:18}}><Text style={styles.title}>{title}</Text><Text style={styles.subtitle}>{sub}</Text></View>;
- const tabs=["Home","Subjects","Study","Profile"];
- return <SafeAreaView style={styles.safe}><StatusBar style="dark"/>
- <View style={styles.header}><View style={styles.brandMark}><Text style={styles.brandLetter}>a</Text></View><Text style={styles.brand}>akora<Text style={{color:"#765CE9"}}>.</Text></Text><View style={{flex:1}}/><TouchableOpacity onPress={()=>setTab("Profile")} style={styles.avatar}><Text style={styles.avatarText}>{student.slice(0,1).toUpperCase()}</Text></TouchableOpacity></View>
- <ScrollView contentContainerStyle={styles.container}>
- {tab==="Home"&&<>{heading("Good to have you here, "+student+".","Small steps today. Big results tomorrow.")}
- <View style={styles.hero}><Text style={styles.heroLabel}>YOUR STUDY JOURNEY</Text><Text style={styles.heroTitle}>Make every study session count.</Text><Text style={styles.heroText}>Pick up where you left off, or explore something new.</Text><TouchableOpacity style={styles.button} onPress={()=>setTab("Subjects")}><Text style={styles.buttonText}>Explore subjects  ↗</Text></TouchableOpacity><Text style={styles.heroDecoration}>✦</Text></View>
- <View style={styles.stats}><View style={styles.stat}><Text style={styles.statLabel}>SUBJECTS</Text><Text style={styles.statValue}>6</Text><Text style={styles.statNote}>Available to study</Text></View><View style={styles.stat}><Text style={styles.statLabel}>PRACTICE</Text><Text style={styles.statValue}>3</Text><Text style={styles.statNote}>Sample questions</Text></View></View>
- <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Your subjects</Text><TouchableOpacity onPress={()=>setTab("Subjects")}><Text style={styles.viewAll}>VIEW ALL</Text></TouchableOpacity></View>
- {subjects.slice(0,4).map(s=><TouchableOpacity key={s.name} style={styles.subject} onPress={()=>openSubject(s)}><View style={[styles.subjectIcon,{backgroundColor:s.bg}]}><Text style={[styles.subjectInitial,{color:s.color}]}>{s.name.slice(0,1)}</Text></View><View style={{flex:1}}><Text style={styles.subjectName}>{s.name}</Text><Text style={styles.subjectCount}>{s.progress}% sample progress</Text><View style={styles.track}><View style={[styles.fill,{width:s.progress+"%"}]}/></View></View><Text style={styles.arrow}>›</Text></TouchableOpacity>)}
- <View style={card}><Text style={styles.sectionTitle}>Quick practice</Text><Text style={styles.subjectCount}>Try a short knowledge check.</Text><TouchableOpacity style={styles.button} onPress={startQuiz}><Text style={styles.buttonText}>Start practice quiz</Text></TouchableOpacity></View>
- </>}
- {tab==="Subjects"&&<>{heading(selected?selected.name:"Explore subjects",selected?"Choose a learning unit.":"Your SHS subjects in one place.")}{selected?<><TouchableOpacity onPress={()=>setSelected(null)}><Text style={styles.viewAll}>‹ ALL SUBJECTS</Text></TouchableOpacity>{selected.lessons.map((l,i)=><TouchableOpacity key={l} style={styles.subject} onPress={()=>setLesson({title:l,body:"This learning unit is a preview. Ghana Learning will add curriculum-checked notes, examples and practice questions here."})}><View style={{flex:1}}><Text style={styles.subjectCount}>LEARNING UNIT {i+1}</Text><Text style={styles.subjectName}>{l}</Text></View><Text style={styles.arrow}>↗</Text></TouchableOpacity>)}</>:subjects.map(s=><TouchableOpacity key={s.name} style={styles.subject} onPress={()=>setSelected(s)}><View style={[styles.subjectIcon,{backgroundColor:s.bg}]}><Text style={[styles.subjectInitial,{color:s.color}]}>{s.name.slice(0,1)}</Text></View><View style={{flex:1}}><Text style={styles.subjectName}>{s.name}</Text><Text style={styles.subjectCount}>{s.lessons.length} learning units</Text></View><Text style={styles.arrow}>›</Text></TouchableOpacity>)}</>}</>}
- {tab==="Study"&&<>{heading("Study tools","Learn with guidance, not just answers.")}<View style={card}><Text style={styles.sectionTitle}>AI Study Tutor</Text><Text style={styles.subjectCount}>The tutor will give hints first, explain concepts step by step and help you understand your mistakes.</Text><TouchableOpacity style={styles.button} onPress={()=>setLesson({title:"AI Study Tutor",body:"The AI tutor is planned for the next development stage. It will be connected through a secure backend so private API keys are never stored in the app."})}><Text style={styles.buttonText}>Preview tutor</Text></TouchableOpacity></View><View style={card}><Text style={styles.sectionTitle}>Practice quizzes</Text><Text style={styles.subjectCount}>Try sample questions and check your understanding.</Text><TouchableOpacity style={styles.button} onPress={startQuiz}><Text style={styles.buttonText}>Start a quiz</Text></TouchableOpacity></View></>}
- {tab==="Profile"&&<>{heading("Your profile","Your learning space.")}<View style={[card,{alignItems:"center",padding:24}]}><View style={styles.avatarLarge}><Text style={styles.avatarText}>{student.slice(0,1).toUpperCase()}</Text></View><Text style={styles.sectionTitle}>{student}</Text><Text style={styles.subjectCount}>Ghana Learning student</Text></View><View style={card}><Text style={styles.subjectName}>Display name</Text><TextInput value={name} onChangeText={setName} placeholder="Enter your name" style={styles.input}/><TouchableOpacity style={styles.button} onPress={()=>{setStudent(name.trim()||"Student");setLesson({title:"Profile updated",body:"Your display name has been updated on this device."})}}><Text style={styles.buttonText}>Save name</Text></TouchableOpacity></View><Text style={styles.subjectCount}>Progress shown in this prototype is sample data and is stored locally only.</Text></>}
- <Text style={styles.footer}>Built for curious minds in Ghana.</Text>
- </ScrollView>
- <View style={styles.nav}>{tabs.map(t=><TouchableOpacity key={t} onPress={()=>{setTab(t);setSelected(null)}} style={styles.navItem}><Text style={[styles.navText,tab===t&&styles.navActive]}>{t}</Text></TouchableOpacity>)}</View>
- <Modal visible={!!lesson} transparent animationType="slide" onRequestClose={()=>setLesson(null)}><View style={styles.scrim}><View style={styles.sheet}><Text style={styles.sectionTitle}>{lesson?.title}</Text><Text style={styles.sheetText}>{lesson?.body}</Text><TouchableOpacity style={styles.button} onPress={()=>setLesson(null)}><Text style={styles.buttonText}>Close</Text></TouchableOpacity></View></View></Modal>
- <Modal visible={quiz} animationType="slide" onRequestClose={()=>setQuiz(false)}><SafeAreaView style={styles.quizPage}><TouchableOpacity onPress={()=>setQuiz(false)}><Text style={styles.viewAll}>‹ EXIT QUIZ</Text></TouchableOpacity><Text style={styles.subjectCount}>QUESTION {qi+1} OF {questions.length}</Text><Text style={styles.quizQuestion}>{questions[qi].q}</Text>{questions[qi].a.map((a,i)=><TouchableOpacity key={a} onPress={()=>choose(i)} style={[styles.option,answer===i&&styles.optionSelected]}><Text style={styles.subjectName}>{a}</Text></TouchableOpacity>)}{answer!==null&&<><Text style={{color:answer===questions[qi].correct?"#329D70":"#D8883D",fontWeight:"800",marginTop:16}}>{answer===questions[qi].correct?"Correct!":"Not quite."} {questions[qi].why}</Text><TouchableOpacity style={styles.button} onPress={next}><Text style={styles.buttonText}>{qi===questions.length-1?"Finish":"Next question"}</Text></TouchableOpacity></>}</SafeAreaView></Modal>
- </SafeAreaView>;
+
+export default function App() {
+  const [tab, setTab] = useState("Home");
+  const [subject, setSubject] = useState(null);
+  const [unit, setUnit] = useState("");
+  const [student, setStudent] = useState("Student");
+  const [name, setName] = useState("Student");
+  const [quiz, setQuiz] = useState(false);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [answer, setAnswer] = useState(null);
+  const [score, setScore] = useState(0);
+
+  const startQuiz = () => {
+    setQuestionIndex(0);
+    setAnswer(null);
+    setScore(0);
+    setQuiz(true);
+  };
+
+  const chooseAnswer = (index) => {
+    if (answer !== null) return;
+    setAnswer(index);
+    if (index === questions[questionIndex].answer) setScore((value) => value + 1);
+  };
+
+  const nextQuestion = () => {
+    if (questionIndex === questions.length - 1) {
+      setQuiz(false);
+      setUnit("Quiz finished! You scored " + (score + (answer === questions[questionIndex].answer ? 0 : 0)) + " out of " + questions.length + ".");
+      return;
+    }
+    setQuestionIndex((value) => value + 1);
+    setAnswer(null);
+  };
+
+  const card = { backgroundColor: "#FFFFFF", borderRadius: 16, padding: 16, marginBottom: 12 };
+  const heading = (title, subtitle) => (
+    <View style={{ marginBottom: 18 }}>
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.subtitle}>{subtitle}</Text>
+    </View>
+  );
+
+  const renderSubject = (item) => (
+    <TouchableOpacity key={item.name} style={styles.item} onPress={() => setSubject(item)}>
+      <View style={styles.subjectIcon}><Text style={styles.subjectInitial}>{item.name.charAt(0)}</Text></View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.itemTitle}>{item.name}</Text>
+        <Text style={styles.muted}>{item.units.length} learning units</Text>
+      </View>
+      <Text style={styles.arrow}>›</Text>
+    </TouchableOpacity>
+  );
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar style="dark" />
+      <View style={styles.header}>
+        <View style={styles.logo}><Text style={styles.logoText}>G</Text></View>
+        <Text style={styles.brand}>Ghana Learning</Text>
+        <View style={{ flex: 1 }} />
+        <Text style={styles.avatar}>{student.charAt(0).toUpperCase()}</Text>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.content}>
+        {tab === "Home" && (
+          <>
+            {heading("Welcome, " + student + "!", "Your learning journey starts here.")}
+            <View style={styles.hero}>
+              <Text style={styles.heroEyebrow}>GHANA LEARNING</Text>
+              <Text style={styles.heroTitle}>Learn. Practise. Improve.</Text>
+              <Text style={styles.heroText}>Build your confidence, one lesson at a time.</Text>
+              <TouchableOpacity style={styles.button} onPress={() => setTab("Subjects")}>
+                <Text style={styles.buttonText}>Explore subjects</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.sectionTitle}>Your subjects</Text>
+            {subjects.slice(0, 4).map(renderSubject)}
+            <View style={card}>
+              <Text style={styles.sectionTitle}>Quick practice</Text>
+              <Text style={styles.muted}>Try a short knowledge check.</Text>
+              <TouchableOpacity style={styles.button} onPress={startQuiz}><Text style={styles.buttonText}>Start practice quiz</Text></TouchableOpacity>
+            </View>
+          </>
+        )}
+
+        {tab === "Subjects" && (
+          <>
+            {heading(subject ? subject.name : "Explore subjects", "SHS learning in one place.")}
+            {subject ? (
+              <>
+                <TouchableOpacity onPress={() => setSubject(null)}><Text style={styles.link}>‹ ALL SUBJECTS</Text></TouchableOpacity>
+                {subject.units.map((item, index) => (
+                  <TouchableOpacity key={item} style={styles.item} onPress={() => setUnit(item + " — lesson content is coming soon.")}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.muted}>LEARNING UNIT {index + 1}</Text>
+                      <Text style={styles.itemTitle}>{item}</Text>
+                    </View>
+                    <Text style={styles.arrow}>›</Text>
+                  </TouchableOpacity>
+                ))}
+              </>
+            ) : subjects.map(renderSubject)}
+          </>
+        )}
+
+        {tab === "Study" && (
+          <>
+            {heading("Study tools", "Learn with guidance, not just answers.")}
+            <View style={card}>
+              <Text style={styles.sectionTitle}>AI Study Tutor</Text>
+              <Text style={styles.muted}>An AI tutor with hints and step-by-step explanations is planned for a future update.</Text>
+            </View>
+            <View style={card}>
+              <Text style={styles.sectionTitle}>Practice quizzes</Text>
+              <Text style={styles.muted}>Check your understanding with sample questions.</Text>
+              <TouchableOpacity style={styles.button} onPress={startQuiz}><Text style={styles.buttonText}>Start a quiz</Text></TouchableOpacity>
+            </View>
+          </>
+        )}
+
+        {tab === "Profile" && (
+          <>
+            {heading("Your profile", "Your learning space.")}
+            <View style={[card, { alignItems: "center" }]}>
+              <Text style={styles.avatarLarge}>{student.charAt(0).toUpperCase()}</Text>
+              <Text style={styles.sectionTitle}>{student}</Text>
+              <Text style={styles.muted}>Ghana Learning student</Text>
+            </View>
+            <View style={card}>
+              <Text style={styles.itemTitle}>Display name</Text>
+              <TextInput value={name} onChangeText={setName} placeholder="Enter your name" style={styles.input} />
+              <TouchableOpacity style={styles.button} onPress={() => setStudent(name.trim() || "Student")}>
+                <Text style={styles.buttonText}>Save name</Text>
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.muted}>This prototype uses sample content and stores no account data.</Text>
+          </>
+        )}
+        <Text style={styles.footer}>Built for students in Ghana.</Text>
+      </ScrollView>
+
+      <View style={styles.nav}>
+        {["Home", "Subjects", "Study", "Profile"].map((item) => (
+          <TouchableOpacity key={item} onPress={() => { setTab(item); setSubject(null); }} style={styles.navItem}>
+            <Text style={[styles.navText, tab === item && styles.navActive]}>{item}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {unit !== "" && (
+        <View style={styles.notice}>
+          <Text style={styles.noticeText}>{unit}</Text>
+          <TouchableOpacity onPress={() => setUnit("")}><Text style={styles.link}>CLOSE</Text></TouchableOpacity>
+        </View>
+      )}
+
+      {quiz && (
+        <View style={styles.quizOverlay}>
+          <View style={styles.quizCard}>
+            <TouchableOpacity onPress={() => setQuiz(false)}><Text style={styles.link}>EXIT QUIZ</Text></TouchableOpacity>
+            <Text style={styles.muted}>QUESTION {questionIndex + 1} OF {questions.length}</Text>
+            <Text style={styles.quizQuestion}>{questions[questionIndex].q}</Text>
+            {questions[questionIndex].options.map((option, index) => (
+              <TouchableOpacity key={option} style={[styles.option, answer === index && styles.optionSelected]} onPress={() => chooseAnswer(index)}>
+                <Text style={styles.itemTitle}>{option}</Text>
+              </TouchableOpacity>
+            ))}
+            {answer !== null && (
+              <>
+                <Text style={styles.explanation}>{answer === questions[questionIndex].answer ? "Correct! " : "Not quite. "}{questions[questionIndex].explanation}</Text>
+                <TouchableOpacity style={styles.button} onPress={nextQuestion}>
+                  <Text style={styles.buttonText}>{questionIndex === questions.length - 1 ? "Finish quiz" : "Next question"}</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+      )}
+    </SafeAreaView>
+  );
 }
-const styles=StyleSheet.create({
- safe:{flex:1,backgroundColor:"#F7F8FC"},container:{padding:20,paddingBottom:100},header:{flexDirection:"row",alignItems:"center",paddingHorizontal:20,paddingTop:8,paddingBottom:15},brandMark:{width:30,height:30,borderRadius:10,backgroundColor:"#765CE9",alignItems:"center",justifyContent:"center"},brandLetter:{color:"#fff",fontSize:22,fontWeight:"800"},brand:{fontSize:23,fontWeight:"800",letterSpacing:-1.4,marginLeft:8,color:"#19192A"},avatar:{width:34,height:34,borderRadius:17,backgroundColor:"#E9E3FF",alignItems:"center",justifyContent:"center"},avatarText:{color:"#7257E8",fontWeight:"800"},title:{fontSize:27,lineHeight:33,fontWeight:"800",letterSpacing:-.8,color:"#171827"},subtitle:{fontSize:12,color:"#85879A",marginTop:7},hero:{backgroundColor:"#1E1B36",borderRadius:17,padding:22,overflow:"hidden",marginBottom:15},heroLabel:{fontSize:9,letterSpacing:1.5,fontWeight:"800",color:"#B9AAFF"},heroTitle:{fontSize:25,lineHeight:30,fontWeight:"800",color:"#fff",marginTop:13,maxWidth:240},heroText:{fontSize:11,lineHeight:17,color:"#C4C0D6",marginTop:8,maxWidth:235},button:{alignSelf:"flex-start",backgroundColor:"#795FEB",paddingVertical:12,paddingHorizontal:15,borderRadius:9,marginTop:14},buttonText:{color:"#fff",fontSize:12,fontWeight:"700"},heroDecoration:{position:"absolute",right:22,top:35,fontSize:54,color:"#9C8BFF",opacity:.5},stats:{flexDirection:"row",gap:10,marginBottom:25},stat:{flex:1,backgroundColor:"#fff",borderRadius:12,borderWidth:1,borderColor:"#ECECF3",padding:14},statLabel:{fontSize:9,color:"#85879A",fontWeight:"700"},statValue:{fontSize:22,fontWeight:"800",color:"#171827",marginTop:8},statNote:{fontSize:9,color:"#999BAD",marginTop:4},sectionHeader:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:12},sectionTitle:{fontSize:18,fontWeight:"800",color:"#171827"},viewAll:{fontSize:10,color:"#735BE2",fontWeight:"800",marginVertical:10},subject:{backgroundColor:"#fff",borderRadius:12,borderWidth:1,borderColor:"#ECECF3",padding:13,flexDirection:"row",alignItems:"center",marginBottom:9,gap:12},subjectIcon:{width:40,height:40,borderRadius:11,alignItems:"center",justifyContent:"center"},subjectInitial:{fontSize:17,fontWeight:"800"},subjectName:{fontSize:12,fontWeight:"700",color:"#171827"},subjectCount:{fontSize:10,color:"#999BAD",marginTop:4},arrow:{fontSize:20,color:"#999BAD"},track:{height:4,backgroundColor:"#ECECF3",borderRadius:8,marginTop:7},fill:{height:4,backgroundColor:"#765CE9",borderRadius:8},footer:{textAlign:"center",fontSize:10,color:"#A2A3B0",marginTop:16},nav:{position:"absolute",bottom:0,left:0,right:0,backgroundColor:"#fff",borderTopWidth:1,borderColor:"#ECECF3",flexDirection:"row",justifyContent:"space-around",paddingVertical:13},navItem:{paddingHorizontal:12},navText:{fontSize:11,color:"#999BAD",fontWeight:"700"},navActive:{color:"#765CE9"},scrim:{flex:1,backgroundColor:"#0007",justifyContent:"flex-end"},sheet:{backgroundColor:"#fff",padding:24,borderTopLeftRadius:22,borderTopRightRadius:22,minHeight:240},sheetText:{fontSize:13,color:"#77798A",lineHeight:22,marginTop:12},input:{borderWidth:1,borderColor:"#ECECF3",borderRadius:9,padding:12,marginTop:10,color:"#171827"},quizPage:{flex:1,backgroundColor:"#F7F8FC",padding:22,paddingTop:35},quizQuestion:{fontSize:24,fontWeight:"800",color:"#171827",lineHeight:31,marginTop:15,marginBottom:18},option:{padding:16,borderRadius:12,borderWidth:1,borderColor:"#ECECF3",backgroundColor:"#fff",marginBottom:10},optionSelected:{borderColor:"#765CE9",backgroundColor:"#F0EDFF"},avatarLarge:{width:72,height:72,borderRadius:36,backgroundColor:"#E9E3FF",alignItems:"center",justifyContent:"center",marginBottom:12}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: "#F6F7FB" },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 20, paddingVertical: 12 },
+  logo: { width: 32, height: 32, borderRadius: 10, backgroundColor: "#7057E8", alignItems: "center", justifyContent: "center" },
+  logoText: { color: "#FFFFFF", fontSize: 20, fontWeight: "800" },
+  brand: { fontSize: 19, fontWeight: "800", color: "#19192A", marginLeft: 9 },
+  avatar: { color: "#7057E8", backgroundColor: "#EAE5FF", overflow: "hidden", textAlign: "center", textAlignVertical: "center", width: 34, height: 34, borderRadius: 17, fontWeight: "800", paddingTop: 8 },
+  content: { padding: 20, paddingBottom: 110 },
+  title: { fontSize: 27, lineHeight: 33, fontWeight: "800", color: "#19192A" },
+  subtitle: { fontSize: 13, color: "#85879A", marginTop: 6 },
+  hero: { backgroundColor: "#211D3B", borderRadius: 18, padding: 22, marginBottom: 22 },
+  heroEyebrow: { color: "#BFB3FF", fontSize: 10, fontWeight: "800", letterSpacing: 1.5 },
+  heroTitle: { color: "#FFFFFF", fontSize: 26, fontWeight: "800", marginTop: 14 },
+  heroText: { color: "#D0CDE0", fontSize: 13, marginTop: 8 },
+  button: { alignSelf: "flex-start", backgroundColor: "#7057E8", paddingVertical: 12, paddingHorizontal: 16, borderRadius: 10, marginTop: 14 },
+  buttonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
+  sectionTitle: { color: "#19192A", fontSize: 17, fontWeight: "800", marginBottom: 8 },
+  item: { backgroundColor: "#FFFFFF", borderRadius: 13, padding: 13, flexDirection: "row", alignItems: "center", marginBottom: 10, gap: 12 },
+  subjectIcon: { width: 40, height: 40, borderRadius: 11, backgroundColor: "#EEEAFE", alignItems: "center", justifyContent: "center" },
+  subjectInitial: { color: "#7057E8", fontWeight: "800", fontSize: 17 },
+  itemTitle: { color: "#19192A", fontSize: 13, fontWeight: "700" },
+  muted: { color: "#8C8DA0", fontSize: 11, lineHeight: 17, marginTop: 4 },
+  arrow: { color: "#9A9BAD", fontSize: 22 },
+  nav: { position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: "#FFFFFF", borderTopWidth: 1, borderColor: "#E9E9F0", flexDirection: "row", justifyContent: "space-around", paddingVertical: 15 },
+  navItem: { paddingHorizontal: 10 },
+  navText: { color: "#9697A8", fontSize: 11, fontWeight: "700" },
+  navActive: { color: "#7057E8" },
+  footer: { textAlign: "center", color: "#A1A2B0", fontSize: 10, marginTop: 18 },
+  input: { borderWidth: 1, borderColor: "#E5E5ED", borderRadius: 10, padding: 12, marginTop: 10, color: "#19192A" },
+  avatarLarge: { width: 68, height: 68, borderRadius: 34, backgroundColor: "#EAE5FF", color: "#7057E8", textAlign: "center", textAlignVertical: "center", overflow: "hidden", fontSize: 28, fontWeight: "800", paddingTop: 16, marginBottom: 12 },
+  link: { color: "#7057E8", fontWeight: "800", fontSize: 11, marginVertical: 10 },
+  notice: { position: "absolute", bottom: 65, left: 18, right: 18, backgroundColor: "#FFFFFF", padding: 16, borderRadius: 14, elevation: 8 },
+  noticeText: { color: "#29283A", fontSize: 13, lineHeight: 20 },
+  quizOverlay: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0, backgroundColor: "#0008", justifyContent: "center", padding: 18 },
+  quizCard: { backgroundColor: "#F6F7FB", borderRadius: 20, padding: 20 },
+  quizQuestion: { color: "#19192A", fontSize: 22, lineHeight: 29, fontWeight: "800", marginVertical: 18 },
+  option: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E5ED", borderRadius: 11, padding: 14, marginBottom: 9 },
+  optionSelected: { borderColor: "#7057E8", backgroundColor: "#EEEAFE" },
+  explanation: { color: "#55566A", fontSize: 12, lineHeight: 19, marginTop: 10 }
 });
